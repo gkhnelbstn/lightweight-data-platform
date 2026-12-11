@@ -327,9 +327,10 @@ reads the project's `manifest.json` and publishes each model as a job between
 the relations odd-collector's `postgresql` plugin already catalogued, on the
 same ODDRNs, so the chain runs from a raw table through the marts to the
 Superset dashboards that read them. odd-collector's own `dbt` adapter mints
-`//dbt/...` ODDRNs and would draw a second, disconnected graph. Pass
-`--catalog` (from `dbt docs generate`) to name views as the database has them
-and to have relations that were never built reported instead of published.
+`//dbt/...` ODDRNs and would draw a second, disconnected graph. An edge to a
+relation the collector has not catalogued is listed rather than published:
+ODD would create it hollow, and a hollow view fails the collector's next
+ingestion of that source.
 
 This is dataset-level lineage, and dataset-level is all "which dashboards
 break" needs. Column-level is a different question, and ODD cannot answer it —

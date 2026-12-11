@@ -47,20 +47,28 @@ MANIFEST = {
 }
 
 
-def _jobs(catalog=None):
-    entities, unresolved = build(MANIFEST, "db", catalog)
+def _jobs(known=None):
+    entities, unresolved = build(MANIFEST, "db", known)
     return {e.name: e.data_transformer for e in entities}, unresolved
 
 
+ALL = {f"{PG}/raw_siber/tables/orders", f"{PG}/stg_siber/views/stg_orders",
+       f"{PG}/analytics/tables/mart_orders", f"{PG}/seeds/tables/region"}
+
+
 def test_an_edge_lands_on_the_collectors_own_oddrn():
-    jobs, unresolved = _jobs()
+    jobs, unresolved = _jobs(ALL)
     assert jobs["stg_orders"].inputs == [f"{PG}/raw_siber/tables/orders"]
     assert jobs["stg_orders"].outputs == [f"{PG}/stg_siber/views/stg_orders"]
     assert not unresolved
 
 
+def test_without_odd_the_materialisation_decides_table_or_view():
+    assert _jobs()[0] == _jobs(ALL)[0]
+
+
 def test_an_ephemeral_model_is_looked_through_not_published():
-    jobs, _ = _jobs()
+    jobs, _ = _jobs(ALL)
     assert "int_orders" not in jobs
     assert jobs["mart_orders"].inputs == [f"{PG}/stg_siber/views/stg_orders",
                                           f"{PG}/seeds/tables/region"]
@@ -68,34 +76,30 @@ def test_an_ephemeral_model_is_looked_through_not_published():
 
 
 def test_the_job_carries_the_compiled_sql_when_there_is_one():
-    jobs, _ = _jobs()
+    jobs, _ = _jobs(ALL)
     assert jobs["mart_orders"].sql == "select * from stg"
     assert jobs["stg_orders"].sql.startswith("select 1")
 
 
-def test_the_catalog_decides_table_or_view_over_the_materialisation():
+def test_what_odd_holds_decides_table_or_view_over_the_materialisation():
     """A source dbt does not build can still be a view in the database."""
-    catalog = {"nodes": {u: {"metadata": {"type": "BASE TABLE"}} for u in
-                         ("model.p.stg_orders", "model.p.mart_orders", "seed.p.region")},
-               "sources": {"source.p.raw.orders": {"metadata": {"type": "VIEW"}}}}
-    jobs, unresolved = _jobs(catalog)
+    known = (ALL - {f"{PG}/raw_siber/tables/orders"}) | {f"{PG}/raw_siber/views/orders"}
+    jobs, unresolved = _jobs(known)
     assert jobs["stg_orders"].inputs == [f"{PG}/raw_siber/views/orders"]
-    assert jobs["stg_orders"].outputs == [f"{PG}/stg_siber/tables/stg_orders"]
     assert not unresolved
 
 
-def test_a_relation_the_database_lacks_is_named_not_dropped():
-    catalog = {"nodes": {"model.p.mart_orders": {"metadata": {"type": "BASE TABLE"}},
-                         "seed.p.region": {"metadata": {"type": "BASE TABLE"}}},
-               "sources": {}}
-    jobs, unresolved = _jobs(catalog)
+def test_a_relation_odd_lacks_is_named_not_published():
+    """Publishing it would make ODD create it hollow, which later breaks the
+    collector's own ingestion of that view."""
+    jobs, unresolved = _jobs(ALL - {f"{PG}/stg_siber/views/stg_orders"})
     assert "stg_orders" not in jobs
-    assert unresolved["model.p.stg_orders"] == ["model.p.stg_orders", "source.p.raw.orders"]
+    assert unresolved["model.p.stg_orders"] == ["model.p.stg_orders"]
     # mart_orders keeps the edge it can place and names the one it cannot.
     assert jobs["mart_orders"].inputs == [f"{PG}/seeds/tables/region"]
     assert unresolved["model.p.mart_orders"] == ["model.p.stg_orders"]
 
 
 def test_the_host_is_the_one_the_collector_was_given():
-    assert oddrn(SOURCE, "warehouse.local", None) == (
+    assert oddrn(SOURCE, "warehouse.local") == (
         "//postgresql/host/warehouse.local/databases/abc_bi/schemas/raw_siber/tables/orders")
