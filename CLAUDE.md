@@ -34,6 +34,7 @@ python integrations/odd/classify.py --url http://odd-platform:8080   # PII tags
 python integrations/odd/curate.py --url http://odd-platform:8080  # owner, docs, glossary
 python integrations/odd/master_data.py --url http://odd-platform:8080  # golden records -> Master Data
 python integrations/odd/flow_lineage.py --url http://odd-platform:8080 --contracts demo/integration  # flows -> lineage
+python integrations/odd/dbt_lineage.py --manifest target/manifest.json --host db  # dbt models -> lineage
 uvicorn api.main:app --port 8077                           # UI + API
 python core/mapping.py --check                             # validate the declared column mappings
 python core/sync.py --check                                # validate the sync rules
