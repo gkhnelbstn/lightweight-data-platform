@@ -6,7 +6,7 @@
 #
 #   docker compose -f compose.yaml -f compose.demo.yaml --profile demo up -d
 #
-# or use the shorthand the README documents:
+# or use the shorthand docs/details.md documents:
 #
 #   COMPOSE_FILE=compose.yaml:compose.demo.yaml docker compose up -d
 #

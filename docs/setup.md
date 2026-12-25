@@ -6,7 +6,7 @@ each with what it needs, the command that starts it, and the command that says
 whether it worked. Stop after any layer: they build on each other in this
 order and nothing below is required by anything above.
 
-`README.md` says *why* each of these exists and `docs/tutorial.md` teaches the
+`docs/details.md` says *why* each of these exists and `docs/tutorial.md` teaches the
 data-quality half by using it. This file is the mechanical part, and it is the
 one to open when the answer to "does it work here" has to be yes today.
 
