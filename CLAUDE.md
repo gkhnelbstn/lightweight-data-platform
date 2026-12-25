@@ -1,6 +1,6 @@
 # Working in this repo
 
-Contract-driven data quality. Read `README.md` first for the why; this file is
+Contract-driven data quality. Read `docs/details.md` first for the why; this file is
 the operating manual. **On a machine where none of it is running yet, follow
 `docs/setup.md`** -- every feature as a layer, what it needs, and the command
 that says whether it worked.
@@ -89,14 +89,14 @@ which is the default branch.
    anywhere else.
 2. **We do not derive or compile checks.** `datacontract test` does, for every
    engine it supports. Deriving them here again is how the engine deleted in
-   2447e69 came to exist. What is ours is the list in the README: the time
+   2447e69 came to exist. What is ours is the list in `docs/details.md`: the time
    series, the score, the window, the failing rows, the ODD push.
 3. **Everything engine-specific is named as such.** `core/sync.py` is logical
    replication; `core/sync_mssql.py` is CDC. A rule belonging to one engine
    must not be applied to the other — that mistake has been made twice, in
    `problems()` and in the `identity` widening.
 4. **Daily runs are incremental.** Cumulative scoring makes incidents
-   invisible; this was measured, see README. The predicate is the contract's to
+   invisible; this was measured, see `docs/details.md`. The predicate is the contract's to
    state (`windowPredicate`), and every contract must be windowable —
    implementing the window for Postgres only quietly made the SQL Server
    contract cumulative for forty-five days.

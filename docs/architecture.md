@@ -1,7 +1,7 @@
 # How it works
 
 This is the mechanical account: what runs, in what order, and where each fact
-lives. `README.md` argues *why* the pieces are split this way; the ADRs in
+lives. `docs/details.md` argues *why* the pieces are split this way; the ADRs in
 `docs/adr/` record each decision and what would let it be deleted. If you want
 to use the thing rather than understand it, read `docs/tutorial.md`.
 
